@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Form Input Mahasiswa yang Sering Bolos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            background: #fff;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        label {
+            display: block;
+            margin-bottom: .3rem;
+            font-weight: bold;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: .5rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        button {
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            padding: .7rem 1.2rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        button:hover {
+            background: #c0392b;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: .6rem;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        th {
+            background: #f0f0f0;
+        }
+        tr:nth-child(even) {
+            background: #fafafa;
+        }
+        .actions a {
+            margin-right: .5rem;
+            color: #e74c3c;
+            text-decoration: none;
+        }
+        .actions a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Data Mahasiswa yang Sering Bolos</h1>
+
+    <!-- ==================== FORM INPUT ==================== -->
+    <form id="formBolos" action="#" method="POST">
+        <label for="npm">NIM</label>
+        <input type="text" id="npm" name="npm" required placeholder="Contoh: 12345678">
+
+        <label for="nama">Nama Mahasiswa</label>
+        <input type="text" id="nama" name="nama" required placeholder="Contoh: Budi Pekoro">
+
+        <label for="fakultas">Fakultas</label>
+        <select id="fakultas" name="fakultas" required>
+            <option value="">-- Pilih Fakultas --</option>
+            <option value="01">Ilmu Komputer</option>
+            <option value="02">Teknik Elektro</option>
+            <option value="03">Fisika</option>
+            <option value="04">Kimia</option>
+            <option value="05">Matematika</option>
+            <!-- tambahkan fakultas/pojok lain sesuai kebutuhan -->
+        </select>
+
+        <label for="tahunMasuk">Tahun Masuk</label>
+        <input type="number" id="tahunMasuk" name="tahunMasuk" min="1990" max="2050"
+               placeholder="Contoh: 2022">
+
+        <label for="bolos">Jumlah Pertemuan yang Bolos</label>
+        <input type="number" id="bolos" name="bolos" min="0" placeholder="0 jika tidak bolos">
+
+        <label for="alasan">Alasan Bolos (opsional)</label>
+        <textarea id="alasan" name="alasan" rows="3"
+                  placeholder="Masukkan alasan bolo (misal: sakit, urusan keluarga)"></textarea>
+
+        <div class="full-width">
+            <button type="submit">Simpan Data</button>
+        </div>
+    </form>
+
+    <!-- ==================== TABEL DAFTAR BOLOS ==================== -->
+    <h2>Riwayat Mahasiswa Bolos</h2>
+    <table id="tabelBolos">
+        <thead>
+            <tr>
+                <th>No.</th>
+                <th>NIM</th>
+                <th>Nama</th>
+                <th>Fakultas</th>
+                <th>Tahun Masuk</th>
+                <th>Jumlah Bolos</th>
+                <th>Alasan</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- contoh baris data, Anda bisa mengisinya dengan JavaScript atau server-side -->
+            <tr>
+                <td>1</td>
+                <td>12345678</td>
+                <td>Budi Pekoro</td>
+                <td>Ilmu Komputer</td>
+                <td>2022</td>
+                <td>3</td>
+                <td>Sakit</td>
+                <td class="actions"><a href="#" onclick="deleteRow(this)">Hapus</a></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    // Fungsi hapus baris (hanya demo, tanpa server)
+    function deleteRow(link) {
+        if (confirm('Yakin ingin menghapus data ini?')) {
+            const row = link.closest('tr');
+            const tbody = row.parentElement.parentElement;
+            const currentRows = tbody.rows;
+            const index = Array.from(currentRows).indexOf(row);
+            tbody.deleteRow(index);
+            // update nomor urut setelah penghapusan
+            for (let i = 0; i < tbody.rows.length; i++) {
+                tbody.rows[i].cells[0].textContent = (i + 1);
+            }
+        }
+    }
+
+    // Untuk demo: simpan data ke localStorage dan tampilkan di tabel
+    document.getElementById('formBolos').addEventListener('submit', function(e){
+        e.preventDefault(); // cegah reload halaman
+
+        const data = {
+            npm       : document.getElementById('npm').value,
+            nama      : document.getElementById('nama').value,
+            fakultas  : document.getElementById('fakultas').value,
+            tahunMasuk: document.getElementById('tahunMasuk').value,
+            bolos     : document.getElementById('bolos').value,
+            alasan    : document.getElementById('alasan').value
+        };
+
+        // Simpan ke localStorage
+        let stored = JSON.parse(localStorage.getItem('mahasiswaBolos')||'[]');
+        stored.push({
+            id   : Date.now(), // id unik sederhana
+            ...data,
+            no   : stored.length + 1
+        });
+        localStorage.setItem('mahasiswaBolos', JSON.stringify(stored));
+
+        // Refresh tabel dengan data terbaru
+        renderTable();
+        this.reset(); // bersihkan form
+    });
+
+    // Render tabel dari localStorage
+    function renderTable(){
+        const tbody = document.querySelector('#tabelBolos tbody');
+        tbody.innerHTML = ''; // bersihkan dulu
+        const data = JSON.parse(localStorage.getItem('mahasiswaBolos')||'[]');
+        data.forEach(item => {
+            const tr = document.createElement('tr');
+
+            // No urut
+            const noTd = document.createElement('td');
+            noTd.textContent = item.no;
+            tr.appendChild(noTd);
+
+            // NIM, Nama, Fakultas, Tahun, Jumlah Bolos, Alasan
+            ['npm','nama','fakultas','tahunMasuk','bolos','alasan'].forEach(key=>{
+                const td = document.createElement('td');
+                td.textContent = item[key];
+                tr.appendChild(td);
+            });
+
+            // Tombol Hapus
+            const actionsTd = document.createElement('td');
+            const a = document.createElement('a');
+            a.href = '#';
+            a.textContent = 'Hapus';
+            a.onclick = function(){ deleteRow(a); };
+            actionsTd.appendChild(a);
+            tr.appendChild(actionsTd);
+
+            tbody.appendChild(tr);
+        });
+    }
+
+    // Panggil renderTable() setelah halaman dimuat
+    window.addEventListener('load', renderTable);
+</script>
+
+</body>
+</html>
